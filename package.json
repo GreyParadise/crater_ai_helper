@@ -23,7 +23,9 @@
     "smoke": "node scripts/smoke.mjs",
     "catalog": "node scripts/gen-catalog.mjs",
     "probe": "node scripts/probe.mjs",
-    "verify": "node scripts/verify-routes.mjs --only-get"
+    "verify": "node scripts/verify-routes.mjs --only-get",
+    "bundle": "node scripts/build-release.mjs",
+    "release:bundle": "npm run build && node scripts/build-release.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.20.2",
@@ -31,6 +33,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "esbuild": "^0.28.2",
     "typescript": "^5.7.2"
   }
 }

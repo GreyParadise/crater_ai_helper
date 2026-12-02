@@ -40,7 +40,15 @@ node dist/index.js --check     # 工具定义校验（离线可跑，190 个工�
 node dist/index.js --whoami    # 登录一次，打印身份/账号/空间（排查配置最快）
 node dist/index.js --list      # 列出全部工具及其对应后端接口
 npm run smoke                  # 真机冒烟：握手 + 全部只读工具接线 + 只读闸
+
+# 自动更新制品：单文件运行包 + 版本清单，写进门户 /downloads，客户端启动时自动对齐
+npm run release:bundle
+node bin/launcher.mjs --check  # 检查本地版本与线上清单
 ```
+
+> 客户端建议把 `args` 指向 `bin/launcher.mjs` 而不是 `dist/index.js`：
+> 启动器会先按 sha256 对齐线上运行包再启动，取新版无需手工发文件。
+> 详见 [`docs/mcp-auto-update.md`](docs/mcp-auto-update.md)。
 
 配置查找顺序：环境变量 > `CRATER_ENV_FILE` 指定的文件 > 当前目录 `.env` > 包根目录 `.env`。
 所以客户端里可以只写 `command` + `args`，凭证全放 `.env`。

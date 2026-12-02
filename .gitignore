@@ -13,3 +13,6 @@ _crater_src/
 
 # 打包中间产物（scripts/pack-download.mjs 不进这里，产物直接写门户 downloads）
 build/
+
+# ���ش���м����
+.release/
