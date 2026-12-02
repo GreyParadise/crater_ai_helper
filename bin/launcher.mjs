@@ -60,17 +60,23 @@ function homeDir() {
   return path.join(os.homedir(), ".local", "share", NAME);
 }
 
-/** 从 .env 里只取平台地址，避免启动器依赖凭据文件格式 */
+/** 从 .env 里只取平台地址，避免启动器依赖凭据文件格式。
+ *  查找顺序与服务端一致：CRATER_ENV_FILE > 当前目录 .env > 脚本所在仓库根 .env。 */
 function baseUrlFromEnvFile() {
-  const file = (process.env.CRATER_ENV_FILE ?? "").trim();
-  if (!file || !existsSync(file)) return undefined;
-  try {
-    for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
-      const m = line.match(/^\s*(CRATER_BASE_URL|CRATER_BASE)\s*=\s*(.+?)\s*$/);
-      if (m) return m[2].replace(/^["']|["']$/g, "");
+  const candidates = [];
+  const explicit = (process.env.CRATER_ENV_FILE ?? "").trim();
+  if (explicit) candidates.push(path.resolve(explicit));
+  candidates.push(path.resolve(process.cwd(), ".env"), path.join(repoRoot, ".env"));
+  for (const file of candidates) {
+    if (!existsSync(file)) continue;
+    try {
+      for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+        const m = line.match(/^\s*(CRATER_BASE_URL|CRATER_BASE)\s*=\s*(.+?)\s*$/);
+        if (m) return m[2].replace(/^["']|["']$/g, "");
+      }
+    } catch {
+      /* 读不到就继续找下一个 */
     }
-  } catch {
-    /* 读不到就当没配 */
   }
   return undefined;
 }
