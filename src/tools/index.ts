@@ -15,6 +15,7 @@ import { specs as cli } from "./cli.js";
 import { specs as feedback } from "./feedback.js";
 import { specs as harbor } from "./harbor.js";
 import { specs as gpuquota } from "./gpuquota.js";
+import { specs as reviewer } from "./reviewer.js";
 
 export interface GroupSummary {
   group: string;
@@ -22,7 +23,7 @@ export interface GroupSummary {
   tools: string[];
 }
 
-export const allSpecs: ToolSpec[] = [...auth, ...profile, ...jobs, ...images, ...files, ...resources, ...datasets, ...admin, ...cli, ...feedback, ...harbor, ...gpuquota];
+export const allSpecs: ToolSpec[] = [...auth, ...profile, ...jobs, ...images, ...files, ...resources, ...datasets, ...admin, ...cli, ...feedback, ...harbor, ...gpuquota, ...reviewer];
 
 export function summarize(): GroupSummary[] {
   const byGroup = new Map<string, string[]>();

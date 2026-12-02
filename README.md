@@ -36,7 +36,7 @@ cp .env.example .env      # 然后改 CRATER_BASE_URL / CRATER_USERNAME / CRATER
 
 # 内网下载整包（不需要访问 GitHub）：生成后由门户 /downloads/crater-mcp.zip 提供
 node scripts/pack-download.mjs
-node dist/index.js --check     # 工具定义校验（离线可跑，182 个工具）
+node dist/index.js --check     # 工具定义校验（离线可跑，190 个工具）
 node dist/index.js --whoami    # 登录一次，打印身份/账号/空间（排查配置最快）
 node dist/index.js --list      # 列出全部工具及其对应后端接口
 npm run smoke                  # 真机冒烟：握手 + 全部只读工具接线 + 只读闸
@@ -65,7 +65,7 @@ opencode / Kimi Code / DeepSeek Harness 的配置写法见 [`docs/mcp-design.md`
 
 ## 工具覆盖
 
-**182 个工具 / 10 个域**（只读 92，写 90，其中 30 个 destructive；含 2 个官方 CLI 透传工具 + 2 个故障上报工具 + 2 个镜像仓库凭据工具）：
+**190 个工具 / 11 个域**（只读 98，写 92，其中 30 个 destructive；含 2 个官方 CLI 透传工具 + 2 个故障上报工具 + 2 个镜像仓库凭据工具）：
 
 | 域 | 数量 | 能力 |
 | --- | --- | --- |
@@ -78,6 +78,7 @@ opencode / Kimi Code / DeepSeek Harness 的配置写法见 [`docs/mcp-design.md`
 | `datasets` | 13 | 数据集创建、更新、删除、分享给用户/账号、成员与候选查询 |
 | `cli` | 2 | 官方 `crater` CLI 透传：只读命令默认放行，写命令需 `CRATER_ALLOW_CLI_WRITE=true`；覆盖模型/数据集下载任务、审批工单、Pod 诊断、兼容性检查等 CLI 独有能力 |
 | `feedback` | 2 | 故障上报：提交反馈（`auto` 自动加 `[Agent 自动汇报]` 前缀、`impact`/`confidence` 结构化、30 分钟去重、每小时 6 条上限、凭据自动脱敏）、查看我的反馈与管理员回复 |
+| `gpuquota` | 8 | 我的卡时额度与准入标签、白名单与清退干跑（管理员）、卡时/白名单申请，以及**账户管理员的审批查询**：待我审批的卡时申请、申请详情（含批准后预计余额）、本账户本周额度（总额/已分配/实耗/剩余可批） |
 | `admin` | 77 | 用户（封禁/角色/余额/属性）、账号（成员/配额/账单）、资源（vgpu/网络/单价/同步）、节点（标签/注解/污点/排水/Pod 资源）、系统配置（计费/LLM/带宽/下载限速/GPU 分析）、队列配额、运维清理与锁时、审批工单、GPU 分析、全量作业与统计 |
 
 每个工具的完整参数、作用域、读写标记见自动生成的 [`docs/tool-catalog.md`](docs/tool-catalog.md)（`npm run catalog` 重新生成）；
@@ -89,7 +90,7 @@ MCP 的代价是**会话一开始就把全部工具 schema 注入上下文**。�
 
 | 配置 | 工具数 | schema 大小 | 估算 token |
 | --- | --- | --- | --- |
-| 默认（10 域全开） | 182 | 196.6 KiB | 67k ~ 92k |
+| 默认（11 域全开） | 190 | 206.5 KiB | 70k ~ 97k |
 | `CRATER_TOOL_GROUPS=auth,profile,jobs,files,images,datasets` | 87 | 106.6 KiB | 36k ~ 50k |
 | `CRATER_TOOL_GROUPS=jobs,files,auth` | 42 | 63.6 KiB | 22k ~ 30k |
 | `CRATER_TOOL_GROUPS=jobs` | 24 | 47.6 KiB | 16k ~ 23k |

@@ -1,6 +1,6 @@
 # Crater MCP 工具目录
 
-> 自动生成（`scripts/gen-catalog.mjs`），共 **182** 个工具：只读 92 个，写 90 个（其中 destructive 30 个）。
+> 自动生成（`scripts/gen-catalog.mjs`），共 **190** 个工具：只读 98 个，写 92 个（其中 destructive 30 个）。
 > 每个工具都以调用者的 Crater JWT 身份请求后端，权限与网页端一致。
 
 ## 总览
@@ -17,6 +17,7 @@
 | `admin` | 77 | 45 | 管理端：用户、账号、资源、节点、系统配置、队列配额、运维、审批、GPU 分析 |
 | `cli` | 2 | 1 | 官方 crater CLI 透传（只读 / 写两档，含模型下载、审批工单、Pod 诊断、兼容性检查） |
 | `feedback` | 2 | 1 | 故障上报：提交反馈（去重 / 限流 / 脱敏，impact+confidence 结构化）、查看我的反馈与管理员回复 |
+| `gpuquota` | 8 | 2 |  |
 
 ## destructive 工具（客户端应要求人类确认）
 
@@ -299,6 +300,7 @@ _无参数_
 | `template`（可选） | 作业模板名（来自 crater_jobs_templates），只记录来源，不影响调度 |
 | `alertEnabled`（可选） | 作业结束时是否发邮件通知；为 true 时要求邮箱已验证，否则后端直接报 UserEmailNotVerified |
 | `cpuPinningEnabled`（可选） | 是否 CPU 绑核（requests=limits，独占物理核，适合性能测试）；不填为 false（limits 比 requests 多 1m CPU / 1Mi 内存，便于在线调资源） |
+| `expectedHours`（可选） | 预计运行时长（小时）。**GPU 作业按 卡数 × 该值 预扣卡时**（例：1 卡 × 4h = 4 卡时）；不填时后端按默认 2 小时预扣；作业结束后按实际时长结算、差额退回。卡时不足会被拒绝（HTTP 400），需申请卡时额度或白名单；白名单用户不受卡时限制。 |
 | `forwards`（可选） | 把容器端口暴露出去（TensorBoard、自定义 API 等）；不填则只有交互作业自带入口 |
 | `resource` | k8s 资源量（map<string,string>）。标准键：cpu（如 "4"）、memory（如 "16Gi"）、GPU 键随型号：nvidia.com/gpu 或 nvidia.com/a100 等（先用 crater_resources_list 确认可用键名）。requests 与 limits 由后端按 cpuPinningEnabled 自动派生，这里只传一份。 |
 | `image` | 镜像**必填**：必须自带 code-server（WebIDE 镜像），普通训练镜像启动会立刻失败 |
@@ -321,6 +323,7 @@ _无参数_
 | `template`（可选） | 作业模板名（来自 crater_jobs_templates），只记录来源，不影响调度 |
 | `alertEnabled`（可选） | 作业结束时是否发邮件通知；为 true 时要求邮箱已验证，否则后端直接报 UserEmailNotVerified |
 | `cpuPinningEnabled`（可选） | 是否 CPU 绑核（requests=limits，独占物理核，适合性能测试）；不填为 false（limits 比 requests 多 1m CPU / 1Mi 内存，便于在线调资源） |
+| `expectedHours`（可选） | 预计运行时长（小时）。**GPU 作业按 卡数 × 该值 预扣卡时**（例：1 卡 × 4h = 4 卡时）；不填时后端按默认 2 小时预扣；作业结束后按实际时长结算、差额退回。卡时不足会被拒绝（HTTP 400），需申请卡时额度或白名单；白名单用户不受卡时限制。 |
 | `forwards`（可选） | 把容器端口暴露出去（TensorBoard、自定义 API 等）；不填则只有交互作业自带入口 |
 | `resource` | k8s 资源量（map<string,string>）。标准键：cpu（如 "4"）、memory（如 "16Gi"）、GPU 键随型号：nvidia.com/gpu 或 nvidia.com/a100 等（先用 crater_resources_list 确认可用键名）。requests 与 limits 由后端按 cpuPinningEnabled 自动派生，这里只传一份。 |
 | `image` | 镜像**必填**：需要自带 jupyter lab 与 /usr/local/bin/unified-start.sh 的镜像 |
@@ -343,6 +346,7 @@ _无参数_
 | `template`（可选） | 作业模板名（来自 crater_jobs_templates），只记录来源，不影响调度 |
 | `alertEnabled`（可选） | 作业结束时是否发邮件通知；为 true 时要求邮箱已验证，否则后端直接报 UserEmailNotVerified |
 | `cpuPinningEnabled`（可选） | 是否 CPU 绑核（requests=limits，独占物理核，适合性能测试）；不填为 false（limits 比 requests 多 1m CPU / 1Mi 内存，便于在线调资源） |
+| `expectedHours`（可选） | 预计运行时长（小时）。**GPU 作业按 卡数 × 该值 预扣卡时**（例：1 卡 × 4h = 4 卡时）；不填时后端按默认 2 小时预扣；作业结束后按实际时长结算、差额退回。卡时不足会被拒绝（HTTP 400），需申请卡时额度或白名单；白名单用户不受卡时限制。 |
 | `forwards`（可选） | 把容器端口暴露出去（TensorBoard、自定义 API 等）；不填则只有交互作业自带入口 |
 | `resource` | k8s 资源量（map<string,string>）。标准键：cpu（如 "4"）、memory（如 "16Gi"）、GPU 键随型号：nvidia.com/gpu 或 nvidia.com/a100 等（先用 crater_resources_list 确认可用键名）。requests 与 limits 由后端按 cpuPinningEnabled 自动派生，这里只传一份。 |
 | `image` | — |
@@ -368,6 +372,7 @@ _无参数_
 | `template`（可选） | 作业模板名（来自 crater_jobs_templates），只记录来源，不影响调度 |
 | `alertEnabled`（可选） | 作业结束时是否发邮件通知；为 true 时要求邮箱已验证，否则后端直接报 UserEmailNotVerified |
 | `cpuPinningEnabled`（可选） | 是否 CPU 绑核（requests=limits，独占物理核，适合性能测试）；不填为 false（limits 比 requests 多 1m CPU / 1Mi 内存，便于在线调资源） |
+| `expectedHours`（可选） | 预计运行时长（小时）。**GPU 作业按 卡数 × 该值 预扣卡时**（例：1 卡 × 4h = 4 卡时）；不填时后端按默认 2 小时预扣；作业结束后按实际时长结算、差额退回。卡时不足会被拒绝（HTTP 400），需申请卡时额度或白名单；白名单用户不受卡时限制。 |
 | `forwards`（可选） | 把容器端口暴露出去（TensorBoard、自定义 API 等）；不填则只有交互作业自带入口 |
 | `tasks` | 角色列表（必填，至少 1 个）；常见写法：master(replicas=1) + worker(replicas=N) |
 
@@ -389,6 +394,7 @@ _无参数_
 | `template`（可选） | 作业模板名（来自 crater_jobs_templates），只记录来源，不影响调度 |
 | `alertEnabled`（可选） | 作业结束时是否发邮件通知；为 true 时要求邮箱已验证，否则后端直接报 UserEmailNotVerified |
 | `cpuPinningEnabled`（可选） | 是否 CPU 绑核（requests=limits，独占物理核，适合性能测试）；不填为 false（limits 比 requests 多 1m CPU / 1Mi 内存，便于在线调资源） |
+| `expectedHours`（可选） | 预计运行时长（小时）。**GPU 作业按 卡数 × 该值 预扣卡时**（例：1 卡 × 4h = 4 卡时）；不填时后端按默认 2 小时预扣；作业结束后按实际时长结算、差额退回。卡时不足会被拒绝（HTTP 400），需申请卡时额度或白名单；白名单用户不受卡时限制。 |
 | `forwards`（可选） | 把容器端口暴露出去（TensorBoard、自定义 API 等）；不填则只有交互作业自带入口 |
 | `tasks` | 角色列表（必填）；TF 常见写法：ps(replicas=1) + worker(replicas=N) |
 
@@ -2902,5 +2908,149 @@ _无参数_
 | 参数 | 说明 |
 | --- | --- |
 | `onlyUnresolved`（可选） | true 时只返回未处理/处理中的反馈（status != closed） |
+
+</details>
+
+
+## gpuquota
+
+| 工具 | 方法 | 路径 | 作用域 | 读/写 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `crater_gpu_quota_me` | GET | `/api/v1/gpuquota/me` | 仅本人 | 只读 | 查询当前账号的 GPU 准入状态：是否在白名单（含卡数/并发/有效期）、本周卡时余额（免审自动发放 / 审批发放分开统计，含今日与本周免审剩余）、以及名下 GPU 作业的活跃度标签。 典型用法：创建 GPU 作业前先查余额；作业被拒（HTTP 400 卡时不足）后查明原因。 注意：卡时按「人 + 账户」维度统计，切换账 |
+| `crater_gpu_whitelist_ls` | GET | `/api/v1/admin/gpuquota/whitelists` | 管理员 | 只读 | 分页列出 GPU 白名单成员（仅平台管理员）。白名单用户不受卡时限制，但仍受单作业卡数上限与并发上限约束；申报了「稳定服务」的作业永不清退。 status 可选 active / expired / revoked，不传为全部。 |
+| `crater_gpu_reclaim_preview` | GET | `/api/v1/admin/gpuquota/reclaim/preview` | 管理员 | 只读 | 只读预览：计算当前 GPU 水位（已分配 / 节点 capacity），并按三档规则给出建议动作与可清退候选清单。 **不会通知、不会停止任何作业**。用于上线真回收前的评估，或回答「现在资源够不够 / 谁会被清退」。 tier 取值：normal \| warmup（接近阈值）\| reclaim-first（达阈值 |
+| `crater_gpu_hours_apply` | POST | `/api/v1/approvalorder` | 仅本人 | 写 | 提交一张「卡时额度」工单，审批通过后卡时自动入账（写入本周凭证）。 什么时候需要：免审额度用尽时才申请。免审额度 = 1 卡且单作业 ≤2 卡时，每日 ≤2、每周 ≤10 卡时。 卡数 ≥2 或单作业 >2 卡时、或日/周免审额度用满时，必须走本申请。 |
+| `crater_gpu_whitelist_apply` | POST | `/api/v1/approvalorder` | 仅本人 | 写 | 提交一张「GPU 白名单」工单，审批通过后自动写入白名单（自由使用、不受卡时限制）。 白名单面向内部开发者长期使用；长期低利用率（24h 平均 <5%）的作业仍会被打标与清退，除非申报了稳定服务。 |
+| `crater_gpu_reviewer_pending` | GET | `/api/v1/approvalorder/pending/mine` | 仅本人 | 只读 | 列出「当前身份担任管理员的账户」里待审批的卡时申请，每条带申请人、申请卡时数、账户本周剩余可批，以及批准后剩余（remainingAfter）和能否批准（canApprove / blockReason）。 服务端已按账户成员关系过滤：只返回我有权审批的申请，不含其他成员的私有工单。 注意：待审批工单尚未占用额度 —— |
+| `crater_gpu_reviewer_detail` | GET | `/api/v1/approvalorder/pending/mine` | 仅本人 | 只读 | 按工单 ID 查看一条待我审批的卡时申请的完整内容：申请用途、申请卡时、申请人、提交时间、账户本周额度（总额/已分配/实耗/剩余可批）以及批准后的预计剩余。 只在我有权审批的范围内可查：工单必须出现在 pending/mine 结果中（本账户成员提交且仍待审批），否则返回拒绝原因。它**不会**去调只用 ID 查的通用 |
+| `crater_gpu_reviewer_quota` | GET | `/api/v1/approvalorder/quota/mine` | 仅本人 | 只读 | 查询本账户本周可用于审批的卡时总额度、已分配、实耗与剩余可批。 不传 accountID 时自动用于「你恰好管理一个账户」的情形；管理多个账户或平台管理员请显式指定。 口径：已分配 = 已批准发放给成员的卡时（审批通过时占用）；实耗 = 成员实际用掉的部分；剩余可批 = 总额 − 已分配。默认每周 20 卡时，平台管理 |
+
+<details><summary>参数与完整描述</summary>
+
+### `crater_gpu_quota_me` — 我的 GPU 额度与标签
+
+- 接口：`GET /api/v1/gpuquota/me`
+- 作用域：仅本人；只读
+
+```text
+查询当前账号的 GPU 准入状态：是否在白名单（含卡数/并发/有效期）、本周卡时余额（免审自动发放 / 审批发放分开统计，含今日与本周免审剩余）、以及名下 GPU 作业的活跃度标签。
+
+典型用法：创建 GPU 作业前先查余额；作业被拒（HTTP 400 卡时不足）后查明原因。
+注意：卡时按「人 + 账户」维度统计，切换账户后余额会不同。
+```
+
+_无参数_
+
+### `crater_gpu_whitelist_ls` — GPU 白名单列表（管理员）
+
+- 接口：`GET /api/v1/admin/gpuquota/whitelists`
+- 作用域：管理员；只读
+
+```text
+分页列出 GPU 白名单成员（仅平台管理员）。白名单用户不受卡时限制，但仍受单作业卡数上限与并发上限约束；申报了「稳定服务」的作业永不清退。
+
+status 可选 active / expired / revoked，不传为全部。
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `status`（可选） | 状态过滤：active / expired / revoked，不传为全部 |
+| `page`（可选） | 页码，默认 1 |
+| `pageSize`（可选） | 每页条数，默认 20 |
+
+### `crater_gpu_reclaim_preview` — GPU 清退干跑预览（管理员）
+
+- 接口：`GET /api/v1/admin/gpuquota/reclaim/preview`
+- 作用域：管理员；只读
+
+```text
+只读预览：计算当前 GPU 水位（已分配 / 节点 capacity），并按三档规则给出建议动作与可清退候选清单。
+
+**不会通知、不会停止任何作业**。用于上线真回收前的评估，或回答「现在资源够不够 / 谁会被清退」。
+tier 取值：normal | warmup（接近阈值）| reclaim-first（达阈值且有候选）| queue-alert（达阈值但无候选）。
+```
+
+_无参数_
+
+### `crater_gpu_hours_apply` — 申请 GPU 卡时额度
+
+- 接口：`POST /api/v1/approvalorder`
+- 作用域：仅本人；写操作
+
+```text
+提交一张「卡时额度」工单，审批通过后卡时自动入账（写入本周凭证）。
+
+什么时候需要：免审额度用尽时才申请。免审额度 = 1 卡且单作业 ≤2 卡时，每日 ≤2、每周 ≤10 卡时。
+卡数 ≥2 或单作业 >2 卡时、或日/周免审额度用满时，必须走本申请。
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `hours` | 申请卡时数（卡数 × 小时），最小 0.5 |
+| `reason` | 申请原因/用途，例如「跑 3 天训练，预计 24 卡时」 |
+
+### `crater_gpu_whitelist_apply` — 申请 GPU 白名单
+
+- 接口：`POST /api/v1/approvalorder`
+- 作用域：仅本人；写操作
+
+```text
+提交一张「GPU 白名单」工单，审批通过后自动写入白名单（自由使用、不受卡时限制）。
+
+白名单面向内部开发者长期使用；长期低利用率（24h 平均 <5%）的作业仍会被打标与清退，除非申报了稳定服务。
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `maxGPU`（可选） | 单作业卡数上限，默认 2 |
+| `maxConcurrent`（可选） | 并发 GPU 作业上限，默认 3 |
+| `days`（可选） | 有效期（天），默认 90 |
+| `stableService`（可选） | 是否含稳定服务（对外服务，永不清退） |
+| `reason` | 申请原因/用途 |
+
+### `crater_gpu_reviewer_pending` — 待我审批的卡时申请（本账户）
+
+- 接口：`GET /api/v1/approvalorder/pending/mine`
+- 作用域：仅本人；只读
+
+```text
+列出「当前身份担任管理员的账户」里待审批的卡时申请，每条带申请人、申请卡时数、账户本周剩余可批，以及批准后剩余（remainingAfter）和能否批准（canApprove / blockReason）。
+
+服务端已按账户成员关系过滤：只返回我有权审批的申请，不含其他成员的私有工单。
+注意：待审批工单尚未占用额度 —— 只有批准时才从账户本周额度里分配。
+```
+
+_无参数_
+
+### `crater_gpu_reviewer_detail` — 卡时申请详情（本账户，审批前核对）
+
+- 接口：`GET /api/v1/approvalorder/pending/mine`
+- 作用域：仅本人；只读
+
+```text
+按工单 ID 查看一条待我审批的卡时申请的完整内容：申请用途、申请卡时、申请人、提交时间、账户本周额度（总额/已分配/实耗/剩余可批）以及批准后的预计剩余。
+
+只在我有权审批的范围内可查：工单必须出现在 pending/mine 结果中（本账户成员提交且仍待审批），否则返回拒绝原因。它**不会**去调只用 ID 查的通用接口，因此看不到别人的工单。
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `orderID` | 工单 ID（来自 crater_gpu_reviewer_pending 的 orderID） |
+
+### `crater_gpu_reviewer_quota` — 本账户本周审批额度（总额/已分配/剩余可批）
+
+- 接口：`GET /api/v1/approvalorder/quota/mine`
+- 作用域：仅本人；只读
+
+```text
+查询本账户本周可用于审批的卡时总额度、已分配、实耗与剩余可批。
+
+不传 accountID 时自动用于「你恰好管理一个账户」的情形；管理多个账户或平台管理员请显式指定。
+口径：已分配 = 已批准发放给成员的卡时（审批通过时占用）；实耗 = 成员实际用掉的部分；剩余可批 = 总额 − 已分配。默认每周 20 卡时，平台管理员按周调整，不结转。
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `accountID`（可选） | 账户数字 ID；不传则在你恰好管理一个账户时自动推断 |
 
 </details>
